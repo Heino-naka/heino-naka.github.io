@@ -365,7 +365,16 @@
     if(e.subtitle) body.appendChild(mk("p","ev-sub",e.subtitle));
     const dl=mk("dl");
     [["会場",e.place],["参加費",e.fee],["定員",e.capacity],["締切",e.deadline],["内容",e.detail],["主催",e.host]]
-      .forEach(([k,v])=>{ if(v) dl.append(mk("dt","",k), mk("dd","",v)); });
+      .forEach(([k,v])=>{
+        if(!v) return;
+        const dd=mk("dd","",v);
+        if(k==="会場"&&e.map){
+          const a=mk("a","tx map","Googleマップで見る");
+          a.href=/^https?:/.test(e.map)?e.map:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(e.map);
+          a.target="_blank"; a.rel="noopener"; dd.appendChild(a);
+        }
+        dl.append(mk("dt","",k), dd);
+      });
     body.appendChild(dl);
     if(e.url){
       const b=mk("a","btn btn-primary",e.button||"申し込む"); b.href=e.url; b.target="_blank"; b.rel="noopener"; body.appendChild(b);

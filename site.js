@@ -13,3 +13,11 @@
   menu.addEventListener("click",e=>{ if(e.target.closest("a")) toggle(false); });
   addEventListener("keydown",e=>{ if(e.key==="Escape"&&b.classList.contains("menu-open")){ toggle(false); btn.focus(); } });
 })();
+
+/* つくったもの：主力ゲームの絵を、画面の中央に来たときだけ少し大きくする */
+(function(){
+  const g=document.querySelectorAll(".game");
+  if(!g.length||!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("near",e.isIntersecting)),{rootMargin:"-45% 0px -45% 0px"});
+  g.forEach(x=>io.observe(x));
+})();

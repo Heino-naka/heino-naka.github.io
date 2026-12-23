@@ -21,3 +21,21 @@
   const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("near",e.isIntersecting)),{rootMargin:"-45% 0px -45% 0px"});
   g.forEach(x=>io.observe(x));
 })();
+
+/* 実績の数字：はじめて画面に入ったとき、一度だけ数え上げる */
+(function(){
+  const n=document.querySelectorAll("[data-count]");
+  if(!n.length||!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const run=el=>{
+    const to=+el.dataset.count, ms=to>50?1600:1000, t0=performance.now();
+    const step=t=>{
+      const k=Math.min(1,(t-t0)/ms);
+      el.textContent=Math.round(to*(1-Math.pow(1-k,3)));
+      if(k<1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ io.unobserve(e.target); run(e.target); } }),{threshold:.9});
+  const ready=()=>n.forEach(el=>{ el.style.minWidth=el.offsetWidth+"px"; el.textContent="0"; io.observe(el); });
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(ready);
+})();
